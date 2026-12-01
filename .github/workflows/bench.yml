@@ -28,7 +28,7 @@ jobs:
         run: cargo bench -p tpt-algo-benches
       - name: Upload Criterion output
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: criterion-${{ github.sha }}
           path: target/criterion/
