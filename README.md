@@ -40,9 +40,10 @@ built separately with maturin and wasm-pack. See [docs/bindings.md](docs/binding
 
 ## Quickstart
 
-The crates are not on crates.io or PyPI or npm yet (see [docs/release.md](docs/release.md)), so
-each quickstart builds from this repository. The Python and JavaScript steps need
-`pip install maturin` and `wasm-pack` first.
+The six algorithm crates are published on crates.io at `0.0.2`. The Python and JavaScript
+bindings are not on PyPI or npm yet (see [docs/release.md](docs/release.md)), so those
+quickstarts build from this repository. They need `pip install maturin` and `wasm-pack`
+first.
 
 ### Rust
 
@@ -50,11 +51,10 @@ each quickstart builds from this repository. The Python and JavaScript steps nee
 cargo run -p tpt-algo-soc --example discharge
 ```
 
-To use a crate in your own project, add a git dependency until the first release:
+To use a crate in your own project, add it from crates.io:
 
-```toml
-[dependencies]
-tpt-algo-soc = { git = "https://github.com/tpt-solutions/tpt-algorithms" }
+```sh
+cargo add tpt-algo-soc
 ```
 
 ### Python
@@ -85,7 +85,7 @@ import init, { IsolationForest } from "./pkg/tpt_algo_wasm.js";
 
 await init();
 const data = new Float64Array([0, 0, 1, 0, 2, 0, 50, 50]); // rows of width 2, concatenated
-const forest = IsolationForest.fit(data, 2, 100, 256, 7n);
+const forest = IsolationForest.fit(data, 2, { n_trees: 100, subsample_size: 256, seed: 7 });
 console.log(forest.score_samples(data));
 ```
 
@@ -93,7 +93,7 @@ console.log(forest.score_samples(data));
 
 ```sh
 cargo run -p tpt-algo-cli -- demo soc      # bundled synthetic data, no files needed
-cargo install --path crates/tpt-algo-cli  # installs the `tpt` binary
+cargo install tpt-algo-cli                 # installs the `tpt` binary from crates.io
 tpt demo fraud
 ```
 
@@ -111,7 +111,7 @@ and `just ci` runs the Rust part of CI. See the [justfile](justfile) for all rec
 Dataset validation tests are `#[ignore]` and need `TPT_DATASET_DIR`. See
 [docs/testing.md](docs/testing.md) and [docs/datasets.md](docs/datasets.md).
 
-Criterion benchmarks live in [benches/](benches/README.md). Each crate README has a Benchmarks
+Benchmarks live in [benches/](benches/README.md). Each crate README has a Benchmarks
 section; the numbers come from the scheduled bench workflow.
 
 ## Documentation

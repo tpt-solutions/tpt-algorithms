@@ -15,9 +15,8 @@ design under controlled faults. It is not a production consensus library.
 
 ## Status
 
-Pre-release (`0.0.0`). Research and testing quality, **not production ready**.
-The crate is not yet published to crates.io; depend on it by path or git until
-the first release. See the [changelog](CHANGELOG.md).
+Version `0.0.2`, published on crates.io. Research and testing quality, **not
+production ready**. See the [changelog](CHANGELOG.md).
 
 Implemented:
 
@@ -52,8 +51,8 @@ Without `alloc` the crate builds for bare-metal targets. This is checked on
 
 ```toml
 [dependencies]
-tpt-algo-consensus = { path = "../tpt-algo-consensus" }             # std (default)
-# tpt-algo-consensus = { path = "...", default-features = false }   # core types only
+tpt-algo-consensus = "0.0.2"                                  # std (default)
+# tpt-algo-consensus = { version = "0.0.2", default-features = false }   # core types only
 ```
 
 The minimum supported Rust version is `1.98`, matching the workspace.
@@ -135,9 +134,10 @@ Run under `cargo test`:
 - Unit tests for quorum intersection (`2q > n + f` for every supported `n`),
   lock-based vote refusal, message rejection and the type-state transitions.
 
-There is no public dataset for BFT traces. `tests/validation.rs` is an
-`#[ignore]`d hook that replays external scenario expectations from
-`$TPT_DATASET_DIR/consensus/scenarios.txt`.
+`tests/validation.rs` runs `hand_derived_hotstuff_traces` without any dataset. It
+replays the hand-derived HotStuff traces in `tests/data/hotstuff_traces.txt`, whose
+derivation is in the file header. No external BFT trace dataset is used, because no
+public one exists.
 
 ## Limitations
 
@@ -166,22 +166,22 @@ There is no public dataset for BFT traces. `tests/validation.rs` is an
 
 ## Benchmarks
 
-Criterion benchmarks for this crate live in [`benches/benches/consensus.rs`](../../benches/benches/consensus.rs)
+Benchmarks for this crate live in [`benches/benches/consensus.rs`](../../benches/benches/consensus.rs)
 (the `tpt-algo-benches` package). Inputs come from `tpt-algo-synth-data` where the crate takes
 generated data.
 
 Numbers are produced by the scheduled bench workflow
 (`.github/workflows/bench.yml`, weekly plus on demand) on a GitHub-hosted `ubuntu-latest`
-runner, and uploaded as the `criterion-<sha>` artifact. They are not measured on a developer
+runner, and uploaded as the `benchmarks-<sha>` artifact. They are not measured on a developer
 machine and are not portable between runners.
 
 | Benchmark | Measures | Median time |
 |-----------|----------|-------------|
-| `consensus_simulate/4` | 600 ticks of a seeded 4-replica simulation | pending first scheduled run |
-| `consensus_simulate/7` | 600 ticks of a seeded 7-replica simulation | pending first scheduled run |
+| `consensus_simulate::simulate/4` | 600 ticks of a seeded 4-replica simulation | pending first scheduled run |
+| `consensus_simulate::simulate/7` | 600 ticks of a seeded 7-replica simulation | pending first scheduled run |
 
-To run locally: `cargo bench -p tpt-algo-benches --bench consensus`. Criterion writes reports to
-`target/criterion/`.
+To run locally: `cargo bench --manifest-path benches/Cargo.toml --bench consensus`. tpt-benchmark writes reports to
+`benches/target/tpt-benchmark/`.
 
 ## Changelog
 

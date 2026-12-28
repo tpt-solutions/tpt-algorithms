@@ -15,3 +15,10 @@ describe workspace changes only.
 - `order_flow::limit_orders`, with `OrderEvent` and `Side`.
 - `transactions::transactions`, with labelled `Transaction` records.
 - Seeded, reproducible output on all platforms.
+
+### Changed
+
+- `routing::cvrp_uniform` uses checked conversions and returns `None` for a demand that
+  does not fit `u32`, instead of truncating it.
+- `order_flow::limit_orders` saturates price offsets at the `i64` bounds instead of
+  wrapping.

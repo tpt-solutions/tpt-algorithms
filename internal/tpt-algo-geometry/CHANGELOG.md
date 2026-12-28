@@ -16,3 +16,4 @@ describe workspace changes only.
 - `kinematics`: `constant_accel_position` and `time_to_collision`.
 - `error`: `GeometryError`.
 - Property tests for vector and shape helpers.
+- Kani proof harnesses for `constant_accel_position`. They run in CI, not locally.

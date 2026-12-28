@@ -14,10 +14,9 @@ directly, and it needs a cell model that matches the cell.
 
 ## Status
 
-Pre-release (`0.0.0`). The model and filter are implemented and unit and property
-tested. Validation against a real discharge dataset has not been run. The crate
-is not yet published to crates.io; depend on it by path or git until the first
-release. See the [changelog](CHANGELOG.md).
+Version `0.0.2`, published on crates.io. The model and filter are implemented and
+unit and property tested. Validation against a real discharge dataset has not been
+run. The API may change before 1.0. See the [changelog](CHANGELOG.md).
 
 ## Features
 
@@ -33,8 +32,8 @@ The crate is `no_std` without `std`.
 
 ```toml
 [dependencies]
-tpt-algo-soc = { path = "../tpt-algo-soc" }
-# tpt-algo-soc = { path = "...", default-features = false }   # no_std
+tpt-algo-soc = "0.0.2"
+# tpt-algo-soc = { version = "0.0.2", default-features = false }   # no_std
 ```
 
 The minimum supported Rust version is `1.98`, matching the workspace.
@@ -93,8 +92,12 @@ cargo run -p tpt-algo-soc --example discharge
 - Known-answer tests, proptest invariants (SoC stays in `[0, 1]`, and the
   covariance stays symmetric positive semi-definite), and a seeded synthetic
   discharge test all run under `cargo test`.
-- The NASA Battery Dataset test in `tests/validation.rs` is a skeleton marked
-  `#[ignore]`. Set `TPT_DATASET_DIR` to run it. No real-data results exist yet.
+- `tests/validation.rs` has a CSV loader test and a synthetic known-model test.
+  The known-model test fits the cell, replays a discharge and checks the RMSE; it
+  runs under `cargo test`.
+- The NASA Battery Dataset test (`nasa_battery_dataset_soc_rmse`) is `#[ignore]`d.
+  Set `TPT_DATASET_DIR` to run it (see `scripts/fetch-dataset.sh`). No real-data
+  results exist yet.
 
 ## Limitations
 
@@ -116,22 +119,22 @@ cargo run -p tpt-algo-soc --example discharge
 
 ## Benchmarks
 
-Criterion benchmarks for this crate live in [`benches/benches/soc.rs`](../../benches/benches/soc.rs)
+Benchmarks for this crate live in [`benches/benches/soc.rs`](../../benches/benches/soc.rs)
 (the `tpt-algo-benches` package). Inputs come from `tpt-algo-synth-data` where the crate takes
 generated data.
 
 Numbers are produced by the scheduled bench workflow
 (`.github/workflows/bench.yml`, weekly plus on demand) on a GitHub-hosted `ubuntu-latest`
-runner, and uploaded as the `criterion-<sha>` artifact. They are not measured on a developer
+runner, and uploaded as the `benchmarks-<sha>` artifact. They are not measured on a developer
 machine and are not portable between runners.
 
 | Benchmark | Measures | Median time |
 |-----------|----------|-------------|
-| `soc_ekf/500` | 500 one-second steps of the EKF (predict + update) | pending first scheduled run |
-| `soc_ekf/2000` | 2,000 one-second steps of the EKF (predict + update) | pending first scheduled run |
+| `soc_ekf::ekf/500` | 500 one-second steps of the EKF (predict + update) | pending first scheduled run |
+| `soc_ekf::ekf/2_000` | 2,000 one-second steps of the EKF (predict + update) | pending first scheduled run |
 
-To run locally: `cargo bench -p tpt-algo-benches --bench soc`. Criterion writes reports to
-`target/criterion/`.
+To run locally: `cargo bench --manifest-path benches/Cargo.toml --bench soc`. tpt-benchmark writes reports to
+`benches/target/tpt-benchmark/`.
 
 ## Changelog
 

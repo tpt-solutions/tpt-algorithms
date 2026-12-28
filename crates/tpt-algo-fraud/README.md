@@ -14,10 +14,10 @@ on its own. Treat the score as a triage signal for a human or a downstream rule.
 
 ## Status
 
-Pre-release (`0.0.0`). Isolation trees, the forest and scoring are implemented
-and unit and property tested. Validation against a real fraud dataset has not
-been run. The crate is not yet published to crates.io; depend on it by path or
-git until the first release. See the [changelog](CHANGELOG.md).
+Version `0.0.2`, published on crates.io. Isolation trees, the forest and scoring
+are implemented and unit and property tested. Validation against a real fraud
+dataset has not been run. The API may change before 1.0. See the
+[changelog](CHANGELOG.md).
 
 ## Features
 
@@ -34,8 +34,8 @@ configuration, the error type and `average_path_length`.
 
 ```toml
 [dependencies]
-tpt-algo-fraud = { path = "../tpt-algo-fraud" }
-# tpt-algo-fraud = { path = "...", default-features = false }   # no_std, no forest
+tpt-algo-fraud = "0.0.2"
+# tpt-algo-fraud = { version = "0.0.2", default-features = false }   # no_std, no forest
 ```
 
 The minimum supported Rust version is `1.98`, matching the workspace.
@@ -116,22 +116,22 @@ cargo run -p tpt-algo-fraud --example basic
 
 ## Benchmarks
 
-Criterion benchmarks for this crate live in [`benches/benches/fraud.rs`](../../benches/benches/fraud.rs)
+Benchmarks for this crate live in [`benches/benches/fraud.rs`](../../benches/benches/fraud.rs)
 (the `tpt-algo-benches` package). Inputs come from `tpt-algo-synth-data` where the crate takes
 generated data.
 
 Numbers are produced by the scheduled bench workflow
 (`.github/workflows/bench.yml`, weekly plus on demand) on a GitHub-hosted `ubuntu-latest`
-runner, and uploaded as the `criterion-<sha>` artifact. They are not measured on a developer
+runner, and uploaded as the `benchmarks-<sha>` artifact. They are not measured on a developer
 machine and are not portable between runners.
 
 | Benchmark | Measures | Median time |
 |-----------|----------|-------------|
-| `fraud_fit/100_trees_5k_rows` | Fit 100 trees on 5,000 synthetic log-amount rows | pending first scheduled run |
-| `fraud_score/score_samples_5k_rows` | Score 5,000 rows with a fitted 100-tree forest | pending first scheduled run |
+| `fraud_fit::trees_100_5k_rows` | Fit 100 trees on 5,000 synthetic log-amount rows | pending first scheduled run |
+| `fraud_score::score_samples_5k_rows` | Score 5,000 rows with a fitted 100-tree forest | pending first scheduled run |
 
-To run locally: `cargo bench -p tpt-algo-benches --bench fraud`. Criterion writes reports to
-`target/criterion/`.
+To run locally: `cargo bench --manifest-path benches/Cargo.toml --bench fraud`. tpt-benchmark writes reports to
+`benches/target/tpt-benchmark/`.
 
 ## Changelog
 

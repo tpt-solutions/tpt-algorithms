@@ -14,8 +14,7 @@ prove optimality.
 
 ## Status
 
-Pre-release (`0.0.0`). The API may change. The crate is not yet published to
-crates.io; depend on it by path or git until the first release. See the
+Version `0.0.2`, published on crates.io. The API may change before 1.0. See the
 [changelog](CHANGELOG.md).
 
 ## Features
@@ -30,8 +29,8 @@ crates.io; depend on it by path or git until the first release. See the
 
 ```toml
 [dependencies]
-tpt-algo-routing = { path = "../tpt-algo-routing" }
-# tpt-algo-routing = { path = "...", default-features = false }   # error type only
+tpt-algo-routing = "0.0.2"
+# tpt-algo-routing = { version = "0.0.2", default-features = false }   # error type only
 ```
 
 The minimum supported Rust version is `1.98`, matching the workspace.
@@ -128,26 +127,26 @@ cargo run -p tpt-algo-routing --example basic
 
 ## Benchmarks
 
-Criterion benchmarks for this crate live in [`benches/benches/routing.rs`](../../benches/benches/routing.rs)
+Benchmarks for this crate live in [`benches/benches/routing.rs`](../../benches/benches/routing.rs)
 (the `tpt-algo-benches` package). Inputs come from `tpt-algo-synth-data` where the crate takes
 generated data.
 
 Numbers are produced by the scheduled bench workflow
 (`.github/workflows/bench.yml`, weekly plus on demand) on a GitHub-hosted `ubuntu-latest`
-runner, and uploaded as the `criterion-<sha>` artifact. They are not measured on a developer
+runner, and uploaded as the `benchmarks-<sha>` artifact. They are not measured on a developer
 machine and are not portable between runners.
 
 | Benchmark | Measures | Median time |
 |-----------|----------|-------------|
-| `routing_clarke_wright/50` | Clarke-Wright savings, 50 customers | pending first scheduled run |
-| `routing_clarke_wright/200` | Clarke-Wright savings, 200 customers | pending first scheduled run |
-| `routing_clarke_wright/500` | Clarke-Wright savings, 500 customers | pending first scheduled run |
-| `routing_solve/50` | Full `solve` (savings + local search), 50 customers | pending first scheduled run |
-| `routing_solve/200` | Full `solve` (savings + local search), 200 customers | pending first scheduled run |
-| `routing_solve/500` | Full `solve` (savings + local search), 500 customers | pending first scheduled run |
+| `routing_clarke_wright::savings/50` | Clarke-Wright savings, 50 customers | pending first scheduled run |
+| `routing_clarke_wright::savings/200` | Clarke-Wright savings, 200 customers | pending first scheduled run |
+| `routing_clarke_wright::savings/500` | Clarke-Wright savings, 500 customers | pending first scheduled run |
+| `routing_solve::solve_instance/50` | Full `solve` (savings + local search), 50 customers | pending first scheduled run |
+| `routing_solve::solve_instance/200` | Full `solve` (savings + local search), 200 customers | pending first scheduled run |
+| `routing_solve::solve_instance/500` | Full `solve` (savings + local search), 500 customers | pending first scheduled run |
 
-To run locally: `cargo bench -p tpt-algo-benches --bench routing`. Criterion writes reports to
-`target/criterion/`.
+To run locally: `cargo bench --manifest-path benches/Cargo.toml --bench routing`. tpt-benchmark writes reports to
+`benches/target/tpt-benchmark/`.
 
 ## Changelog
 

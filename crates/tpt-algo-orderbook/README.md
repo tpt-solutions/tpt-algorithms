@@ -14,10 +14,9 @@ exchange: it has no networking, no persistence, and no self-trade prevention.
 
 ## Status
 
-Pre-release (`0.0.0`). Implemented from published descriptions only; see
-`docs/clean-room-notes/orderbook.md`. The crate is not yet published to
-crates.io; depend on it by path or git until the first release. See the
-[changelog](CHANGELOG.md).
+Version `0.0.2`, published on crates.io. Implemented from published descriptions
+only; see `docs/clean-room-notes/orderbook.md`. The API may change before 1.0. See
+the [changelog](CHANGELOG.md).
 
 ## Features
 
@@ -34,8 +33,8 @@ Without `alloc` the crate is `no_std`. It then exposes only the data types
 
 ```toml
 [dependencies]
-tpt-algo-orderbook = { path = "../tpt-algo-orderbook" }
-# tpt-algo-orderbook = { path = "...", default-features = false }   # data types only
+tpt-algo-orderbook = "0.0.2"
+# tpt-algo-orderbook = { version = "0.0.2", default-features = false }   # data types only
 ```
 
 The minimum supported Rust version is `1.98`, matching the workspace.
@@ -143,22 +142,22 @@ cargo run -p tpt-algo-orderbook --example basic
 
 ## Benchmarks
 
-Criterion benchmarks for this crate live in [`benches/benches/orderbook.rs`](../../benches/benches/orderbook.rs)
+Benchmarks for this crate live in [`benches/benches/orderbook.rs`](../../benches/benches/orderbook.rs)
 (the `tpt-algo-benches` package). Inputs come from `tpt-algo-synth-data` where the crate takes
 generated data.
 
 Numbers are produced by the scheduled bench workflow
 (`.github/workflows/bench.yml`, weekly plus on demand) on a GitHub-hosted `ubuntu-latest`
-runner, and uploaded as the `criterion-<sha>` artifact. They are not measured on a developer
+runner, and uploaded as the `benchmarks-<sha>` artifact. They are not measured on a developer
 machine and are not portable between runners.
 
 | Benchmark | Measures | Median time |
 |-----------|----------|-------------|
-| `orderbook_apply/10000` | Apply 10,000 events (adds and crossing market orders) | pending first scheduled run |
-| `orderbook_apply/100000` | Apply 100,000 events (adds and crossing market orders) | pending first scheduled run |
+| `orderbook_apply::apply/10_000` | Apply 10,000 events (adds and crossing market orders) | pending first scheduled run |
+| `orderbook_apply::apply/100_000` | Apply 100,000 events (adds and crossing market orders) | pending first scheduled run |
 
-To run locally: `cargo bench -p tpt-algo-benches --bench orderbook`. Criterion writes reports to
-`target/criterion/`.
+To run locally: `cargo bench --manifest-path benches/Cargo.toml --bench orderbook`. tpt-benchmark writes reports to
+`benches/target/tpt-benchmark/`.
 
 ## Changelog
 

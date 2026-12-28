@@ -26,3 +26,9 @@ describe workspace changes only.
 - Errors are `BindingError` rather than `String`.
 - The consensus report writes block ids as 16-digit hex strings, because a `u64`
   does not fit a JavaScript number.
+
+### Security
+
+- `serde_json` updated to 1.0.157 in the workspace lockfile, to fix RUSTSEC-2026-0649,
+  RUSTSEC-2026-0650 and RUSTSEC-2026-0659. The Python and WebAssembly crates have their
+  own lockfiles.

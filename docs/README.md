@@ -1,7 +1,7 @@
 # tpt-algorithms documentation
 
-This book collects the project's policies and conventions. The crate APIs are documented on
-docs.rs once published; until then, run `cargo doc --workspace --no-deps`.
+This book collects the project's policies and conventions. The published crates are documented
+on docs.rs. For the internal crates and unpublished bindings, run `cargo doc --workspace --no-deps`.
 
 Principles:
 

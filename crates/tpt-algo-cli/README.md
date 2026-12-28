@@ -2,7 +2,8 @@
 
 The `tpt` command-line tool. It runs the tpt-algorithms crates on CSV or JSON files and prints JSON or CSV. It can record a run to a trace and replay the trace to check the output is byte-identical.
 
-Pre-release (`0.0.0`). Not yet published.
+Version `0.0.2`, published on crates.io as `tpt-algo-cli`. Install it with
+`cargo install tpt-algo-cli`; the binary is called `tpt`.
 
 ## Subcommands
 
@@ -30,14 +31,15 @@ Full options, input shapes and exit codes are in [docs/cli.md](../../docs/cli.md
 
 ## Dependencies
 
-No third-party crates. JSON and CSV handling is hand-written and covered by tests. The only dependencies are the six algorithm crates, by path.
+No third-party crates. JSON and CSV handling is hand-written and covered by tests. The only dependencies are the six algorithm crates, at version `0.0.2`, with a path for workspace builds.
 
 ## Limits
 
 - `tpt soc` uses a fixed open-circuit-voltage curve.
 - `tpt consensus` takes options only, not an input file.
 - Input is read whole into memory.
-- The browser demo (WASM) is not included yet. It depends on the Phase 20 bindings.
+- The browser demo is not part of this tool. It lives in `docs/demo/` and runs the
+  WebAssembly bindings.
 
 ## Licence
 

@@ -11,11 +11,11 @@ clear of neighbours.
 
 ## Status
 
-Pre-release (`0.0.0`). Implements truncated-cone velocity obstacles (VO), a
-sampled reciprocal velocity obstacle (RVO) avoidance step, a lock-step
-`Simulation`, and grid A*. ORCA (the half-plane linear-programming method) is not
-implemented. The crate is not yet published to crates.io; depend on it by path or
-git until the first release. See the [changelog](CHANGELOG.md).
+Version `0.0.2`, published on crates.io. Implements truncated-cone velocity
+obstacles (VO), a sampled reciprocal velocity obstacle (RVO) avoidance step, a
+lock-step `Simulation`, and grid A*. ORCA (the half-plane linear-programming
+method) is not implemented. The API may change before 1.0. See the
+[changelog](CHANGELOG.md).
 
 ## Features
 
@@ -32,8 +32,8 @@ Elementary functions come from `libm` in `no_std` builds.
 
 ```toml
 [dependencies]
-tpt-algo-swarm = { path = "../tpt-algo-swarm" }
-# tpt-algo-swarm = { path = "...", default-features = false }   # no alloc
+tpt-algo-swarm = "0.0.2"
+# tpt-algo-swarm = { version = "0.0.2", default-features = false }   # no alloc
 ```
 
 The minimum supported Rust version is `1.98`, matching the workspace.
@@ -126,8 +126,11 @@ under `cargo test`:
   a known diagonal cost, no corner cutting, error cases, determinism, and a
   proptest path-validity invariant.
 
-Dataset-based checks live in `tests/validation.rs`. They are `#[ignore]`d, need
-`TPT_DATASET_DIR`, and are not yet implemented.
+`tests/validation.rs` has a Moving AI `.map` and `.scen` loader and checker. It is
+tested on hand-made fixtures in `tests/data/`, whose optimal lengths were derived by
+hand, and runs under `cargo test`. The published-set test
+(`moving_ai_maps_match_published_optimal_lengths`) is `#[ignore]`d and needs
+`TPT_DATASET_DIR`. It has not been run, and the fixtures are not Moving AI values.
 
 ## Limitations
 
@@ -152,23 +155,23 @@ Dataset-based checks live in `tests/validation.rs`. They are `#[ignore]`d, need
 
 ## Benchmarks
 
-Criterion benchmarks for this crate live in [`benches/benches/swarm.rs`](../../benches/benches/swarm.rs)
+Benchmarks for this crate live in [`benches/benches/swarm.rs`](../../benches/benches/swarm.rs)
 (the `tpt-algo-benches` package). Inputs come from `tpt-algo-synth-data` where the crate takes
 generated data.
 
 Numbers are produced by the scheduled bench workflow
 (`.github/workflows/bench.yml`, weekly plus on demand) on a GitHub-hosted `ubuntu-latest`
-runner, and uploaded as the `criterion-<sha>` artifact. They are not measured on a developer
+runner, and uploaded as the `benchmarks-<sha>` artifact. They are not measured on a developer
 machine and are not portable between runners.
 
 | Benchmark | Measures | Median time |
 |-----------|----------|-------------|
-| `swarm_simulation/10` | 100 steps of avoidance for 10 agents | pending first scheduled run |
-| `swarm_simulation/50` | 100 steps of avoidance for 50 agents | pending first scheduled run |
-| `swarm_find_path_128x128` | Grid A* (eight-connected) across a 128 x 128 wall with one gap | pending first scheduled run |
+| `swarm_simulation::simulate/10` | 100 steps of avoidance for 10 agents | pending first scheduled run |
+| `swarm_simulation::simulate/50` | 100 steps of avoidance for 50 agents | pending first scheduled run |
+| `swarm_find_path::find_path_128x128` | Grid A* (eight-connected) across a 128 x 128 wall with one gap | pending first scheduled run |
 
-To run locally: `cargo bench -p tpt-algo-benches --bench swarm`. Criterion writes reports to
-`target/criterion/`.
+To run locally: `cargo bench --manifest-path benches/Cargo.toml --bench swarm`. tpt-benchmark writes reports to
+`benches/target/tpt-benchmark/`.
 
 ## Changelog
 

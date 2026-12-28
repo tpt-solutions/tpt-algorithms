@@ -135,6 +135,6 @@ Demo names are `soc`, `fraud`, `orderbook`, `route`, `swarm` and `consensus`.
 
 ## Benchmarks
 
-Each crate README has a Benchmarks section that lists its Criterion benchmarks. Their numbers
+Each crate README has a Benchmarks section that lists its benchmarks. Their numbers
 come from the scheduled bench workflow, not from a developer machine. See
 `benches/README.md` in the repository.
