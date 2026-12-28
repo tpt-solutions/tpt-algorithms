@@ -8,6 +8,10 @@ While the version is `0.x`, minor releases may contain breaking changes.
 
 ## [Unreleased]
 
+### Documentation
+
+- README updated for the published release: publication status, install and dependency lines, and the benchmark section.
+
 ## [0.0.2](https://github.com/tpt-solutions/tpt-algorithms/compare/tpt-algo-routing-v0.0.1...tpt-algo-routing-v0.0.2) - 2026-11-24
 
 ### Other
