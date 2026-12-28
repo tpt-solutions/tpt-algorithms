@@ -127,7 +127,7 @@ impl Default for AvoidanceConfig {
 }
 
 impl AvoidanceConfig {
-    fn validate(&self) -> Result<(), SwarmError> {
+    pub(crate) fn validate(&self) -> Result<(), SwarmError> {
         if !(self.horizon.is_finite() && self.horizon > 0.0) {
             return Err(SwarmError::InvalidConfig("horizon must be positive"));
         }
@@ -297,16 +297,30 @@ pub fn avoid_among(
     index: usize,
     cfg: &AvoidanceConfig,
 ) -> Result<Vec2, SwarmError> {
-    let me = agents.get(index).ok_or(SwarmError::IndexOutOfRange)?;
+    if index >= agents.len() {
+        return Err(SwarmError::IndexOutOfRange);
+    }
     for a in agents {
         a.validate()?;
     }
+    cfg.validate()?;
+    Ok(avoid_unchecked_among(agents, index, cfg))
+}
+
+/// [`avoid_among`] without validation. `index` must be in range, and every
+/// agent and `cfg` must already be validated.
+pub(crate) fn avoid_unchecked_among(
+    agents: &[Agent],
+    index: usize,
+    cfg: &AvoidanceConfig,
+) -> Vec2 {
+    let me = &agents[index];
     let others = agents
         .iter()
         .enumerate()
         .filter(|(i, _)| *i != index)
         .map(|(_, a)| a);
-    avoid_iter(me, others, cfg)
+    avoid_unchecked(me, others, cfg)
 }
 
 /// Chooses a new velocity for `agent` given `neighbors`.
@@ -357,19 +371,57 @@ where
 {
     cfg.validate()?;
     agent.validate()?;
+    Ok(avoid_unchecked(agent, others, cfg))
+}
+
+/// [`avoid_iter`] without validation. The caller must have validated `agent`,
+/// every neighbour and `cfg`.
+///
+/// A candidate only replaces the current best if its earliest collision time
+/// is at least that best time. So `ttc` may stop at the first neighbour whose
+/// collision time is below a finite bound: the candidate is rejected either
+/// way, and the decision is unchanged.
+fn avoid_unchecked<'a, I>(agent: &Agent, others: I, cfg: &AvoidanceConfig) -> Vec2
+where
+    I: Iterator<Item = &'a Agent> + Clone,
+{
     let pref = agent.preferred_velocity.clamp_norm(agent.max_speed);
 
-    // Earliest collision time (in own-motion time) over all neighbours.
-    let ttc = |cand: Vec2| -> f64 {
+    // Upper bound on |relative velocity| for any candidate and neighbour:
+    // candidates have speed <= max_speed (the clamped preferred velocity, the
+    // grid and zero), so |rel| <= reach_base + |v_b|.
+    let reach_base = match cfg.responsibility {
+        Responsibility::Full => agent.max_speed,
+        Responsibility::Reciprocal => 2.0 * agent.max_speed + agent.velocity.norm(),
+    };
+    let max_other_speed = others
+        .clone()
+        .map(|b| b.velocity.norm())
+        .fold(0.0, f64::max);
+    // Distance covered in the horizon. A neighbour whose gap beyond its
+    // collision radius exceeds this cannot produce a collision time within the
+    // horizon, so it is skipped. The small slack keeps rounding from mattering.
+    let reach = cfg.horizon * (reach_base + max_other_speed);
+
+    // Earliest collision time (in own-motion time) over all neighbours. Returns
+    // early with a value below `bound` as soon as one is found.
+    let ttc = |cand: Vec2, bound: f64| -> f64 {
         let mut best = f64::INFINITY;
         for b in others.clone() {
             let vo = VelocityObstacle::new(agent, b, cfg.horizon, cfg.safety_margin);
+            let reach_r = vo.radius + reach;
+            if vo.rel_position.norm_sq() > reach_r * reach_r * (1.0 + 1e-9) {
+                continue;
+            }
             let rel = match cfg.responsibility {
                 Responsibility::Full => cand - b.velocity,
                 // Candidate v' is in RVO iff 2v' - vA - vB is in VO.
                 Responsibility::Reciprocal => cand * 2.0 - agent.velocity - b.velocity,
             };
             if let Some(t) = vo.time_to_collision(rel) {
+                if t < bound {
+                    return t;
+                }
                 if t < best {
                     best = t;
                 }
@@ -378,14 +430,15 @@ where
         best
     };
 
-    let best_t = core::cell::Cell::new(ttc(pref));
+    // The initial bound is never reached, so this is the exact earliest time.
+    let best_t = core::cell::Cell::new(ttc(pref, f64::NEG_INFINITY));
     if best_t.get().is_infinite() {
-        return Ok(pref);
+        return pref;
     }
     let mut best_v = pref;
     let mut best_d = HYSTERESIS * (pref - agent.velocity).norm_sq();
     let mut consider = |cand: Vec2| {
-        let t = ttc(cand);
+        let t = ttc(cand, best_t.get());
         // Distance to the preferred velocity, plus a small hysteresis term
         // towards the current velocity that damps left/right oscillation.
         let d = (cand - pref).norm_sq()
@@ -415,7 +468,7 @@ where
     if best_t.get().is_finite() {
         consider(Vec2::ZERO);
     }
-    Ok(best_v.clamp_norm(agent.max_speed))
+    best_v.clamp_norm(agent.max_speed)
 }
 
 #[cfg(test)]

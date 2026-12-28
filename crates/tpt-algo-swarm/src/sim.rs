@@ -3,13 +3,14 @@
 
 use alloc::vec::Vec;
 
-use crate::{avoid_among, Agent, AvoidanceConfig, SwarmError, Vec2};
+use crate::avoid::avoid_unchecked_among;
+use crate::{Agent, AvoidanceConfig, SwarmError, Vec2};
 
 /// A set of agents with goals, advanced in lock-step.
 ///
 /// Each step every agent heads for its goal at up to `max_speed` (slowing so
 /// it does not overshoot), then replaces that preferred velocity by the
-/// result of [`avoid_among`] computed from the state at the start of the step.
+/// result of [`avoid_among`](crate::avoid_among) computed from the state at the start of the step.
 ///
 /// # Example
 ///
@@ -69,7 +70,7 @@ impl Simulation {
     ///
     /// # Errors
     /// [`SwarmError::InvalidConfig`] if `dt` is not positive and finite, plus
-    /// errors from [`avoid_among`].
+    /// errors from [`avoid_among`](crate::avoid_among).
     ///
     /// # Example
     ///
@@ -94,9 +95,17 @@ impl Simulation {
                 Vec2::ZERO
             };
         }
+        // Validate once per step, in the same order `avoid_among` uses, so the
+        // errors and the state left behind on error are unchanged.
+        if !self.agents.is_empty() {
+            for a in &self.agents {
+                a.validate()?;
+            }
+            cfg.validate()?;
+        }
         let mut new_vel = Vec::with_capacity(self.agents.len());
         for i in 0..self.agents.len() {
-            new_vel.push(avoid_among(&self.agents, i, cfg)?);
+            new_vel.push(avoid_unchecked_among(&self.agents, i, cfg));
         }
         for (a, v) in self.agents.iter_mut().zip(new_vel) {
             a.velocity = v;
