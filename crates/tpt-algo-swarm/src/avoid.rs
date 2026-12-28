@@ -309,11 +309,7 @@ pub fn avoid_among(
 
 /// [`avoid_among`] without validation. `index` must be in range, and every
 /// agent and `cfg` must already be validated.
-pub(crate) fn avoid_unchecked_among(
-    agents: &[Agent],
-    index: usize,
-    cfg: &AvoidanceConfig,
-) -> Vec2 {
+pub(crate) fn avoid_unchecked_among(agents: &[Agent], index: usize, cfg: &AvoidanceConfig) -> Vec2 {
     let me = &agents[index];
     let others = agents
         .iter()
