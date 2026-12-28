@@ -8,6 +8,14 @@ While the version is `0.x`, minor releases may contain breaking changes.
 
 ## [Unreleased]
 
+### Changed
+
+- Velocity-obstacle avoidance does less work per tick. Agents and config are validated once per tick instead of once per agent, each candidate's collision scan stops at the first neighbour that rules it out, and neighbours that cannot reach the collision radius within the horizon are skipped. Output is unchanged (bit-identical over 250 seeded scenarios). The 50-agent simulation benchmark drops from 65.7 ms to 35.1 ms.
+
+### Documentation
+
+- README updated for the published release: publication status, install and dependency lines, and the benchmark section.
+
 ## [0.0.2](https://github.com/tpt-solutions/tpt-algorithms/compare/tpt-algo-swarm-v0.0.1...tpt-algo-swarm-v0.0.2) - 2026-11-24
 
 ### Other
