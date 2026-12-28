@@ -8,6 +8,12 @@ While the version is `0.x`, minor releases may contain breaking changes.
 
 ## [Unreleased]
 
+## [0.0.3](https://github.com/tpt-solutions/tpt-algorithms/compare/tpt-algo-cli-v0.0.2...tpt-algo-cli-v0.0.3) - 2026-12-28
+
+### Other
+
+- update Cargo.lock dependencies
+
 ## [0.0.2](https://github.com/tpt-solutions/tpt-algorithms/compare/tpt-algo-cli-v0.0.1...tpt-algo-cli-v0.0.2) - 2026-11-24
 
 ### Added
