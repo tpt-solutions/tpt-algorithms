@@ -5,7 +5,6 @@ members = [
     "internal/tpt-algo-geometry",
     "internal/tpt-algo-synth-data",
     "internal/tpt-algo-bindings-core",
-    "benches",
     "crates/tpt-algo-soc",
     "crates/tpt-algo-fraud",
     "crates/tpt-algo-orderbook",
@@ -15,7 +14,8 @@ members = [
     "crates/tpt-algo-cli",
 ]
 # Binding crates are standalone builds (maturin / wasm-pack), see docs/bindings.md.
-exclude = ["crates/tpt-algo-py", "crates/tpt-algo-wasm"]
+# The benchmark suite is its own workspace so its git-pinned harness stays out of this lockfile; see benches/Cargo.toml.
+exclude = ["crates/tpt-algo-py", "crates/tpt-algo-wasm", "benches"]
 
 [workspace.package]
 version = "0.0.2"
@@ -30,10 +30,9 @@ tpt-algo-synth-data = { path = "internal/tpt-algo-synth-data" }
 
 # Third-party (all MIT OR Apache-2.0 or MIT-compatible; see deny.toml)
 libm = { version = "0.2", default-features = false }
-proptest = "1"
+proptest = { version = "1", default-features = false, features = ["std", "fork", "timeout"] }
 serde = { version = "1", default-features = false, features = ["derive"] }
 thiserror = { version = "2", default-features = false }
-criterion = { version = "0.8", default-features = false }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

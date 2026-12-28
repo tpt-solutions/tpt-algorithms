@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Criterion benchmarks for `tpt-algo-routing` (Clarke-Wright savings and full solve).
+//! Benchmarks for `tpt-algo-routing` (Clarke-Wright savings and full solve).
 
 #![allow(missing_docs)]
-// criterion_group! generates an undocumented entry point.
 // Bench setup aborts on invalid fixtures; a panic here is the desired failure mode.
 #![allow(clippy::expect_used)]
 
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
 use tpt_algo_routing::{clarke_wright_savings, solve, Config, Customer, Problem};
 use tpt_algo_synth_data::routing::cvrp_uniform;
-
-const SIZES: [usize; 3] = [50, 200, 500];
+use tpt_benchmark::{black_box, layers, tpt_bench, tpt_bench_group, Bencher};
 
 /// A feasible uniform CVRP instance with `n` customers on a 100 x 100 square.
 fn problem(n: usize) -> Problem {
@@ -24,29 +21,29 @@ fn problem(n: usize) -> Problem {
         .expect("generated instance is feasible")
 }
 
-fn bench_savings(c: &mut Criterion) {
-    let mut group = c.benchmark_group("routing_clarke_wright");
-    for &n in &SIZES {
+#[tpt_bench_group]
+#[layers(WallClock)]
+mod routing_clarke_wright {
+    use super::*;
+
+    #[tpt_bench(args = [50, 200, 500])]
+    fn savings(b: &mut Bencher, n: usize) {
         let p = problem(n);
-        group.bench_with_input(BenchmarkId::from_parameter(n), &p, |b, p| {
-            b.iter(|| black_box(clarke_wright_savings(black_box(p))));
-        });
+        b.iter(|| black_box(clarke_wright_savings(black_box(&p))));
     }
-    group.finish();
 }
 
-fn bench_solve(c: &mut Criterion) {
-    let mut group = c.benchmark_group("routing_solve");
-    group.sample_size(10);
-    let config = Config::default();
-    for &n in &SIZES {
+#[tpt_bench_group]
+#[layers(WallClock)]
+mod routing_solve {
+    use super::*;
+
+    #[tpt_bench(args = [50, 200, 500])]
+    fn solve_instance(b: &mut Bencher, n: usize) {
         let p = problem(n);
-        group.bench_with_input(BenchmarkId::from_parameter(n), &p, |b, p| {
-            b.iter(|| black_box(solve(black_box(p), &config)));
-        });
+        let config = Config::default();
+        b.iter(|| black_box(solve(black_box(&p), &config)));
     }
-    group.finish();
 }
 
-criterion_group!(benches, bench_savings, bench_solve);
-criterion_main!(benches);
+tpt_benchmark::main!(routing_clarke_wright, routing_solve);

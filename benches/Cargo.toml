@@ -1,19 +1,30 @@
 [package]
 name = "tpt-algo-benches"
-description = "Cross-crate Criterion benchmark suite (not published)."
+description = "Cross-crate benchmark suite (not published)."
 readme = "README.md"
-keywords = ["benchmark", "criterion", "performance"]
+keywords = ["benchmark", "performance"]
 categories = ["development-tools"]
-version.workspace = true
-edition.workspace = true
-rust-version.workspace = true
-license.workspace = true
+version = "0.0.2"
+edition = "2021"
+rust-version = "1.98"
+license = "MIT OR Apache-2.0"
 publish = false
 
+# This crate is its own workspace, so the root workspace never resolves the
+# git-pinned benchmark harness below. Build it with
+# `cargo bench --manifest-path benches/Cargo.toml`. Profile and lints are
+# repeated from the root so results match the root workspace settings.
+[workspace]
+
+[profile.release]
+debug = false
+lto = "thin"
+
 [dev-dependencies]
-criterion.workspace = true
-tpt-algo-math-core.workspace = true
-tpt-algo-synth-data.workspace = true
+# Benchmark harness. Pinned to a commit; not on crates.io. Dependency tree is MIT / dual-licensed only.
+tpt-benchmark = { git = "https://github.com/tpt-solutions/tpt-benchmark", rev = "4299fec5f1df5e62327401c7422db622f5d410fe" }
+tpt-algo-math-core = { path = "../internal/tpt-algo-math-core", default-features = false }
+tpt-algo-synth-data = { path = "../internal/tpt-algo-synth-data" }
 tpt-algo-soc = { path = "../crates/tpt-algo-soc" }
 tpt-algo-fraud = { path = "../crates/tpt-algo-fraud" }
 tpt-algo-orderbook = { path = "../crates/tpt-algo-orderbook" }
@@ -49,5 +60,12 @@ harness = false
 name = "consensus"
 harness = false
 
-[lints]
-workspace = true
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(docsrs)', 'cfg(kani)'] }
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"

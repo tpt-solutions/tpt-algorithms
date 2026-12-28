@@ -50,5 +50,9 @@ skip-tree = []
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-# Only the maintainer's MIT-only replacement for target-lexicon (see crates/tpt-algo-py/Cargo.toml).
-allow-git = ["https://github.com/tpt-solutions/target-lexicon-mit"]
+# The maintainer's MIT-only replacement for target-lexicon (see crates/tpt-algo-py/Cargo.toml).
+# tpt-benchmark: the benchmark harness that replaced criterion. Its dependency tree has no Apache-2.0-only crate.
+allow-git = [
+    "https://github.com/tpt-solutions/target-lexicon-mit",
+    "https://github.com/tpt-solutions/tpt-benchmark",
+]

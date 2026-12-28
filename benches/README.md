@@ -1,6 +1,6 @@
 # tpt-algo-benches
 
-Cross-crate [Criterion](https://crates.io/crates/criterion) benchmark suite for the
+Cross-crate benchmark suite for the
 `tpt-algorithms` workspace.
 
 > **Not published.** `publish = false`. The suite measures performance on the
@@ -29,30 +29,35 @@ published numbers from the scheduled run.
 
 ## Running
 
+This directory is its own Cargo workspace, with its own `Cargo.lock`. The
+root workspace does not include it, so the git-pinned harness is not resolved
+for ordinary builds. Keep the release profile and lints here in step with the
+root `Cargo.toml`, since they no longer come from the root.
+
 ```sh
-cargo bench -p tpt-algo-benches
+cargo bench --manifest-path benches/Cargo.toml
 ```
 
 To run one target, or one benchmark by name filter:
 
 ```sh
-cargo bench -p tpt-algo-benches --bench routing
-cargo bench -p tpt-algo-benches -- sample_variance
+cargo bench --manifest-path benches/Cargo.toml --bench routing
+cargo bench --manifest-path benches/Cargo.toml -- sample_variance
 ```
 
 For a quick, low-precision check of one group:
 
 ```sh
-cargo bench -p tpt-algo-benches --bench soc -- --quick soc_ekf
+cargo bench --manifest-path benches/Cargo.toml --bench soc -- --quick soc_ekf
 ```
 
-Criterion writes its reports to `target/criterion/`.
+tpt-benchmark writes its reports to `benches/target/tpt-benchmark/` (a JSON export, baselines and an HTML report).
 
 ## Scheduled CI run
 
 `.github/workflows/bench.yml` runs the full suite weekly (Sunday 03:00 UTC) and on
 manual dispatch. It runs on a GitHub-hosted `ubuntu-latest` runner and uploads
-`target/criterion/` as the `criterion-<sha>` artifact, kept for 90 days. The
+`benches/target/tpt-benchmark/` as the `benchmarks-<sha>` artifact, kept for 90 days. The
 per-crate README tables are filled from those artifacts.
 
 ## Layout
@@ -72,7 +77,7 @@ benches/
     └── consensus.rs
 ```
 
-Each target sets `harness = false`, because Criterion supplies the `main`
+Each target sets `harness = false`, because the `tpt_benchmark::main!` macro supplies the `main`
 function.
 
 ## Changelog

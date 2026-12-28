@@ -1,6 +1,6 @@
 name: Bench
 
-# Scheduled Criterion run for the per-crate benchmarks in benches/.
+# Scheduled benchmark run for the per-crate benchmarks in benches/.
 # Numbers are machine-specific: they come from the GitHub runner below and are
 # only comparable across runs on the same runner image. See benches/README.md.
 
@@ -17,7 +17,7 @@ env:
 
 jobs:
   bench:
-    name: criterion (ubuntu-latest)
+    name: benchmarks (ubuntu-latest)
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -25,12 +25,12 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Run benchmark suite
-        run: cargo bench -p tpt-algo-benches
-      - name: Upload Criterion output
+        run: cargo bench --manifest-path benches/Cargo.toml
+      - name: Upload benchmark output
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: criterion-${{ github.sha }}
-          path: target/criterion/
+          name: benchmarks-${{ github.sha }}
+          path: benches/target/tpt-benchmark/
           if-no-files-found: warn
           retention-days: 90

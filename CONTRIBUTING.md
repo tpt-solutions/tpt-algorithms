@@ -37,7 +37,7 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo test --workspace --no-default-features
 cargo deny check
-cargo bench -p tpt-algo-benches                       # bench (or add --bench <name>)
+cargo bench --manifest-path benches/Cargo.toml                       # bench (or add --bench <name>)
 mdbook build                                          # book
 ```
 

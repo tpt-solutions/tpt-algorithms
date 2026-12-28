@@ -1,16 +1,14 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Criterion benchmarks for `tpt-algo-swarm` (velocity-obstacle simulation and grid A*).
+//! Benchmarks for `tpt-algo-swarm` (velocity-obstacle simulation and grid A*).
 
 #![allow(missing_docs)]
-// criterion_group! generates an undocumented entry point.
 // Bench setup aborts on invalid fixtures; a panic here is the desired failure mode.
 #![allow(clippy::expect_used)]
 
-use criterion::{black_box, criterion_group, criterion_main, BatchSize, BenchmarkId, Criterion};
 use tpt_algo_swarm::{find_path, Agent, AvoidanceConfig, Connectivity, Grid, Simulation, Vec2};
 use tpt_algo_synth_data::routing::point_cloud;
+use tpt_benchmark::{black_box, layers, tpt_bench, tpt_bench_group, Bencher};
 
-const AGENT_COUNTS: [usize; 2] = [10, 50];
 const STEPS: usize = 100;
 const DT: f64 = 0.1;
 
@@ -42,34 +40,38 @@ fn scenario(n: usize) -> Simulation {
     Simulation::new(agents, goals).expect("valid scenario")
 }
 
-fn bench_simulation(c: &mut Criterion) {
-    let cfg = AvoidanceConfig::default();
-    let mut group = c.benchmark_group("swarm_simulation");
-    group.sample_size(20);
-    for &n in &AGENT_COUNTS {
-        group.bench_with_input(BenchmarkId::from_parameter(n), &n, |b, &n| {
-            b.iter_batched(
-                || scenario(n),
-                |mut sim| {
-                    for _ in 0..STEPS {
-                        sim.step(DT, &cfg).expect("step");
-                    }
-                    black_box(sim.min_clearance())
-                },
-                BatchSize::SmallInput,
-            );
-        });
+#[tpt_bench_group]
+#[layers(WallClock)]
+mod swarm_simulation {
+    use super::*;
+
+    #[tpt_bench(args = [10, 50])]
+    fn simulate(b: &mut Bencher, n: usize) {
+        let cfg = AvoidanceConfig::default();
+        b.iter_batched(
+            || scenario(n),
+            |mut sim| {
+                for _ in 0..STEPS {
+                    sim.step(DT, &cfg).expect("step");
+                }
+                black_box(sim.min_clearance())
+            },
+        );
     }
-    group.finish();
 }
 
-fn bench_find_path(c: &mut Criterion) {
-    // 128 x 128 grid with a wall down column 64, open only at the top row.
-    let mut grid = Grid::new(128, 128).expect("valid grid");
-    for y in 1..128 {
-        grid.set_blocked(64, y, true).expect("in bounds");
-    }
-    c.bench_function("swarm_find_path_128x128", |b| {
+#[tpt_bench_group]
+#[layers(WallClock)]
+mod swarm_find_path {
+    use super::*;
+
+    #[tpt_bench]
+    fn find_path_128x128(b: &mut Bencher) {
+        // 128 x 128 grid with a wall down column 64, open only at the top row.
+        let mut grid = Grid::new(128, 128).expect("valid grid");
+        for y in 1..128 {
+            grid.set_blocked(64, y, true).expect("in bounds");
+        }
         b.iter(|| {
             black_box(find_path(
                 black_box(&grid),
@@ -78,8 +80,7 @@ fn bench_find_path(c: &mut Criterion) {
                 Connectivity::Eight,
             ))
         });
-    });
+    }
 }
 
-criterion_group!(benches, bench_simulation, bench_find_path);
-criterion_main!(benches);
+tpt_benchmark::main!(swarm_simulation, swarm_find_path);

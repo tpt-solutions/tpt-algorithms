@@ -106,7 +106,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
-      - run: cargo bench --workspace --no-run
+      - run: cargo bench --manifest-path benches/Cargo.toml --no-run
 
   deny:
     name: cargo deny
@@ -116,6 +116,11 @@ jobs:
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
           command: check
+      # The benchmark suite is a separate workspace with its own lockfile.
+      - uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+          manifest-path: benches/Cargo.toml
 
   audit:
     name: cargo audit
@@ -125,3 +130,8 @@ jobs:
       - uses: rustsec/audit-check@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
+      # The benchmark suite is a separate workspace with its own lockfile.
+      - uses: rustsec/audit-check@v2
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          working-directory: benches

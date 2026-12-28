@@ -1,16 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Criterion benchmarks for `tpt-algo-soc` (extended Kalman filter).
+//! Benchmarks for `tpt-algo-soc` (extended Kalman filter).
 
 #![allow(missing_docs)]
-// criterion_group! generates an undocumented entry point.
 // Bench setup aborts on invalid fixtures; a panic here is the desired failure mode.
 #![allow(clippy::expect_used)]
 
-use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion, Throughput};
 use tpt_algo_soc::{CellParams, Filter, Model, NoiseConfig, OcvCurve};
 use tpt_algo_synth_data::series::noisy_ramp;
-
-const STEPS: [usize; 2] = [500, 2_000];
+use tpt_benchmark::{black_box, layers, tpt_bench, tpt_bench_group, Bencher, Throughput};
 
 fn model() -> Model<5> {
     let ocv = OcvCurve::new([(0.0, 3.0), (0.2, 3.5), (0.5, 3.7), (0.8, 3.95), (1.0, 4.2)])
@@ -47,32 +44,28 @@ fn trace(model: &Model<5>, steps: usize) -> Vec<(f64, f64)> {
         .collect()
 }
 
-fn bench_ekf(c: &mut Criterion) {
-    let model = model();
-    let mut group = c.benchmark_group("soc_ekf");
-    for &steps in &STEPS {
+#[tpt_bench_group]
+#[layers(WallClock)]
+mod soc_ekf {
+    use super::*;
+
+    #[tpt_bench(args = [500, 2_000])]
+    fn ekf(b: &mut Bencher, steps: usize) {
+        let model = model();
         let samples = trace(&model, steps);
-        group.throughput(Throughput::Elements(steps as u64));
-        group.bench_with_input(
-            BenchmarkId::from_parameter(steps),
-            &samples,
-            |b, samples| {
-                b.iter(|| {
-                    let mut filter = Filter::new(model.clone(), noise())
-                        .expect("valid noise")
-                        .initialize(0.5, 0.1, 1e-4)
-                        .expect("valid initial state");
-                    for &(current, voltage) in samples {
-                        filter.predict(current, 1.0).expect("predict");
-                        filter.update(voltage, current).expect("update");
-                    }
-                    black_box(filter.estimate().soc)
-                });
-            },
-        );
+        b.throughput(Throughput::Elements(steps as u64));
+        b.iter(|| {
+            let mut filter = Filter::new(model.clone(), noise())
+                .expect("valid noise")
+                .initialize(0.5, 0.1, 1e-4)
+                .expect("valid initial state");
+            for &(current, voltage) in &samples {
+                filter.predict(current, 1.0).expect("predict");
+                filter.update(voltage, current).expect("update");
+            }
+            black_box(filter.estimate().soc)
+        });
     }
-    group.finish();
 }
 
-criterion_group!(benches, bench_ekf);
-criterion_main!(benches);
+tpt_benchmark::main!(soc_ekf);

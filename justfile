@@ -28,10 +28,10 @@ ci: check
 fetch-data name url sha256:
     scripts/fetch-dataset.sh "{{ url }}" "{{ sha256 }}" "{{ name }}"
 
-# Criterion benchmarks. Extra arguments go to `cargo bench`.
+# Benchmarks (tpt-benchmark). Extra arguments go to `cargo bench`.
 # Example: just bench --bench routing
 bench *args:
-    cargo bench -p tpt-algo-benches {{ args }}
+    cargo bench --manifest-path benches/Cargo.toml {{ args }}
 
 # Python (maturin, then unittest) and WASM (wasm-pack, Node) binding tests.
 bindings-test:
